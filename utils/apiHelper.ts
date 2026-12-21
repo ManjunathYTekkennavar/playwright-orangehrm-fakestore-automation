@@ -6,7 +6,6 @@ export class ApiHelper {
   private get requestHeaders(): Record<string, string> {
     return {
       Accept: 'application/json',
-      'User-Agent': 'playwright-orangehrm-fakestore-ci',
     };
   }
 
@@ -16,7 +15,7 @@ export class ApiHelper {
 
   async get(endpoint: string): Promise<APIResponse> {
     const url = `${this.baseUrl}${endpoint}`;
-    const maxAttempts = 4;
+    const maxAttempts = 6;
     let lastResponse: APIResponse | undefined;
     let lastError: unknown;
 
@@ -30,15 +29,24 @@ export class ApiHelper {
         if (response.status() >= 200 && response.status() < 300) {
           return response;
         }
+        const status = response.status();
+        const shouldRetry =
+          status === 403 ||
+          status === 408 ||
+          status === 429 ||
+          status === 425 ||
+          status >= 500;
+        if (!shouldRetry) {
+          return response;
+        }
       } catch (error) {
         lastError = error;
       }
 
       if (attempt < maxAttempts) {
-        // Exponential backoff with jitter to ride out transient upstream
-        // failures from the shared public FakeStore API (e.g. intermittent
-        // 5xx responses observed on CI).
-        const backoff = 500 * 2 ** (attempt - 1) + Math.floor(Math.random() * 250);
+        const backoff =
+          1_000 * 2 ** (attempt - 1) +
+          Math.floor(Math.random() * 500);
         await this.wait(backoff);
       }
     }
