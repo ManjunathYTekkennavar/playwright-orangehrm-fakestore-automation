@@ -1,0 +1,26 @@
+{
+  "create": {
+    "userId": 1,
+    "date": "2026-12-20",
+    "products": [
+      {
+        "productId": 1,
+        "quantity": 2
+      },
+      {
+        "productId": 2,
+        "quantity": 1
+      }
+    ]
+  },
+  "update": {
+    "userId": 1,
+    "date": "2026-12-21",
+    "products": [
+      {
+        "productId": 1,
+        "quantity": 5
+      }
+    ]
+  }
+}
