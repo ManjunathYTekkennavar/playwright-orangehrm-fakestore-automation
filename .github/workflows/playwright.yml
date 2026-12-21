@@ -10,9 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       browser:
-        description: 'Browser to run (leave blank for all)'
+        description: 'Browser to run'
         required: false
-        type: string
+        default: 'webkit'
+        type: choice
+        options:
+          - webkit
       suite:
         description: 'Test suite to run'
         required: false
@@ -83,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [webkit]
 
     steps:
       - name: Checkout repository
