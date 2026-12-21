@@ -1,0 +1,16 @@
+{
+  "create": {
+    "title": "Automation Test Product",
+    "price": 29.99,
+    "description": "Deterministic product for API CRUD testing",
+    "image": "https://fakestoreapi.com/img/test-product.png",
+    "category": "automation"
+  },
+  "update": {
+    "title": "Updated Automation Test Product",
+    "price": 39.99,
+    "description": "Updated deterministic product for API CRUD testing",
+    "image": "https://fakestoreapi.com/img/updated-test-product.png",
+    "category": "automation"
+  }
+}
