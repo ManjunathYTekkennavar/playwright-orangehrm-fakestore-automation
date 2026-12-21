@@ -126,6 +126,7 @@ class CustomReporter implements Reporter {
     private testCounter: number = 0;
     private runningTests: Map<string, TestData> = new Map();
     private completedTestIds: Set<string> = new Set();
+    private liveReportInitialized: boolean = false;
 
     onBegin(config: FullConfig, suite: Suite): void {
         const now = new Date();
@@ -143,7 +144,6 @@ class CustomReporter implements Reporter {
         console.log(`║  🌐 Environment: ${(process.env.TEST_ENV || 'QA').padEnd(44)}║`);
         console.log('╚════════════════════════════════════════════════════════════════╝\n');
 
-        this.initializeLiveReport();
     }
 
     private initializeLiveReport(): void {
@@ -156,6 +156,10 @@ class CustomReporter implements Reporter {
     }
 
     onTestBegin(test: TestCase): void {
+        if (!this.liveReportInitialized) {
+            this.liveReportInitialized = true;
+            this.initializeLiveReport();
+        }
         this.testStepsMap.set(test.id, []);
         this.testStartTimeMap.set(test.id, Date.now());
         this.testStepCounterMap.set(test.id, 0);
@@ -445,6 +449,9 @@ class CustomReporter implements Reporter {
     }
 
     async onEnd(_result: FullResult): Promise<void> {
+        if (this.testResults.length === 0) {
+            return;
+        }
         this.endTime = new Date();
         const duration = this.formatDuration(this.endTime.getTime() - this.startTime.getTime());
         const passRate = this.suiteStats.total > 0
