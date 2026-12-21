@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [firefox, webkit]
 
     steps:
       - name: Checkout repository
@@ -65,8 +65,8 @@ jobs:
           FAKESTORE_USERNAME: ${{ vars.FAKESTORE_USERNAME || '' }}
           FAKESTORE_PASSWORD: ${{ vars.FAKESTORE_PASSWORD || '' }}
         run: |
-          if [ "${{ github.event.inputs.suite }}" = "api" ] && [ "${{ matrix.browser }}" != "chromium" ]; then
-            echo "API tests run once on the chromium matrix entry"
+          if [ "${{ github.event.inputs.suite }}" = "api" ] && [ "${{ matrix.browser }}" != "firefox" ]; then
+            echo "API tests run once on the firefox matrix entry"
             exit 0
           fi
           if [ "${{ github.event.inputs.suite }}" = "ui" ]; then
@@ -74,7 +74,7 @@ jobs:
           elif [ "${{ github.event.inputs.suite }}" = "api" ]; then
             npx playwright test tests/api/ --project=api
           else
-            if [ "${{ matrix.browser }}" = "chromium" ]; then
+            if [ "${{ matrix.browser }}" = "firefox" ]; then
               npx playwright test tests/api/ --project=api
             fi
             npx playwright test --project=${{ matrix.browser }}
