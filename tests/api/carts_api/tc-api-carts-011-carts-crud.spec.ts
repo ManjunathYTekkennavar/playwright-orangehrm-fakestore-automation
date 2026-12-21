@@ -24,6 +24,9 @@ const payloadData = DataProvider.readJson(
   path.join(__dirname, '../../../testdata/fakestore_cart_crud.json')
 ) as { create: CartPayload; update: CartPayload };
 
+// Note: FakeStore is a mock API. Create, update, and delete operations are not persisted;
+// the service echoes the submitted payload back. These tests verify the request/response
+// contract (status codes and returned fields) rather than real server-side persistence.
 test.describe('FakeStore Carts CRUD API', () => {
   test('TC_API_CARTS_011A - create cart @api @e2e', async ({ request }) => {
     await severity('critical');
