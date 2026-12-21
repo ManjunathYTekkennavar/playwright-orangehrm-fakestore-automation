@@ -1,19 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
-
 export default defineConfig({
-  timeout: process.env.CI ? 60_000 : 60_000,
+  timeout: 60_000,
   testDir: './tests',
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: [
-    
     ['html', { open: 'never', outputFolder: 'playwright-report' }], // HTML Report
-   
     ['./utils/CustomReporter.ts'], // Custom reporter
     ['allure-playwright', { outputFolder: 'allure-results' }],  // Allure Report
-   
   ],
   expect: {
     timeout: 15_000,
@@ -29,7 +25,6 @@ export default defineConfig({
     ignoreHTTPSErrors: true, // Ignore SSL errors if necessary
     permissions: ['geolocation'], // Set necessary permissions for geolocation-based tests
   },
-  //grep: /@master/,
   projects: [
     {
       name: 'api',
@@ -40,15 +35,19 @@ export default defineConfig({
       testMatch: '**/ui/**/*.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
-    {
-      name: 'firefox',
-      testMatch: '**/ui/**/*.spec.ts',
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      testMatch: '**/ui/**/*.spec.ts',
-      use: { ...devices['Desktop Safari'] },
-    }
+    // Cross-browser projects are intentionally disabled to match the Chromium-only
+    // standard in .kiro/steering/orangehrm/00-project-standards.md. Re-enable these
+    // deliberately together with a matching CI browser matrix when cross-browser
+    // coverage is required.
+    // {
+    //   name: 'firefox',
+    //   testMatch: '**/ui/**/*.spec.ts',
+    //   use: { ...devices['Desktop Firefox'] },
+    // },
+    // {
+    //   name: 'webkit',
+    //   testMatch: '**/ui/**/*.spec.ts',
+    //   use: { ...devices['Desktop Safari'] },
+    // },
   ],
 });
