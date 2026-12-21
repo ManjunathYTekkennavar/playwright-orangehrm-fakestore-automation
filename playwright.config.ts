@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
 export default defineConfig({
+  globalSetup: './utils/globalSetup.ts',
   timeout: 60_000,
   testDir: './tests',
   fullyParallel: true,

@@ -34,6 +34,7 @@ jobs:
       - name: Run complete E2E suite with WebKit
         env:
           CI: true
+          FAKESTORE_USE_MOCK: 'true'
           APP_ENV: qa
           # Credential precedence: repository Secrets (preferred) -> Variables -> public demo defaults.
           # Override with Secrets for any private instance; defaults below are public demo credentials.
