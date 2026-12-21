@@ -1,0 +1,32 @@
+[
+  {
+    "testName": "Valid login",
+    "username": "ADMIN_USERNAME",
+    "password": "ADMIN_PASSWORD",
+    "expected": "success"
+  },
+  {
+    "testName": "Invalid login",
+    "username": "INVALID_USERNAME",
+    "password": "abcxyx",
+    "expected": "failure"
+  },
+  {
+    "testName": "Invalid login",
+    "username": " ",
+    "password": "abcxyx",
+    "expected": "failure"
+  },
+  {
+    "testName": "Invalid login",
+    "username": "invalidusername",
+    "password": " ",
+    "expected": "failure"
+  },
+  {
+    "testName": "Invalid login",
+    "username": " ",
+    "password": " ",
+    "expected": "failure"
+  }
+]
