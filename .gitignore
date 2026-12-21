@@ -1,0 +1,55 @@
+node_modules/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Allure
+allure-results/
+allure-report/
+
+# Other generated reports
+reports/
+custom-report/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Authentication state
+storage-state*.json
+storageState*.json
+auth.json
+auth/
+cookies/
+.playwright/
+
+# Build, coverage, and dependencies
+dist/
+coverage/
+.cache/
+
+# Logs and temporary output
+*.log
+logs/
+*.trace
+trace.zip
+*.tmp
+*.bak
+tmp/
+temp/
+
+# OS and IDE metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*.local.json
