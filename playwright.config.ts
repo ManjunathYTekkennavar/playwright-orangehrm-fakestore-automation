@@ -27,27 +27,9 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'api',
-      testMatch: '**/api/**/*.spec.ts',
+      name: 'webkit',
+      testMatch: '**/*.spec.ts',
+      use: { ...devices['Desktop Safari'] },
     },
-    {
-      name: 'chromium',
-      testMatch: '**/ui/**/*.spec.ts',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    // Cross-browser projects are intentionally disabled to match the Chromium-only
-    // standard in .kiro/steering/orangehrm/00-project-standards.md. Re-enable these
-    // deliberately together with a matching CI browser matrix when cross-browser
-    // coverage is required.
-    // {
-    //   name: 'firefox',
-    //   testMatch: '**/ui/**/*.spec.ts',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
-    // {
-    //   name: 'webkit',
-    //   testMatch: '**/ui/**/*.spec.ts',
-    //   use: { ...devices['Desktop Safari'] },
-    // },
   ],
 });

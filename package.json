@@ -5,12 +5,12 @@
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
-    "test:ui": "playwright test tests/ui/",
-    "test:api": "playwright test --grep @api",
+    "test:ui": "playwright test tests/ui/ --project=webkit",
+    "test:api": "playwright test tests/api/ --project=webkit",
     "test:report": "playwright show-report",
     "test:debug": "playwright test --debug",
-    "test:web": "playwright test --grep @web",
-    "test:e2e": "playwright test --grep @e2e"
+    "test:web": "playwright test --project=webkit --grep @web",
+    "test:e2e": "playwright test --project=webkit --grep @e2e"
   },
   "keywords": [],
   "author": "",
