@@ -35,12 +35,14 @@ jobs:
         env:
           CI: true
           APP_ENV: qa
+          # Credential precedence: repository Secrets (preferred) -> Variables -> public demo defaults.
+          # Override with Secrets for any private instance; defaults below are public demo credentials.
           FAKESTORE_BASE_URL: ${{ vars.FAKESTORE_BASE_URL || 'https://fakestoreapi.com' }}
-          FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME }}
-          FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD }}
+          FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME || vars.FAKESTORE_USERNAME || 'johnd' }}
+          FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD || vars.FAKESTORE_PASSWORD || 'm38rmF$' }}
           WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login' }}
-          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME || vars.ADMIN_USERNAME || 'Admin' }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD || vars.ADMIN_PASSWORD || 'admin123' }}
         run: npx playwright test --project=webkit --grep @e2e
 
       - name: Upload Playwright HTML report
