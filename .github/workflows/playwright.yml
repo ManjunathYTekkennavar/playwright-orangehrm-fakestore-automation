@@ -12,10 +12,10 @@ on:
       browser:
         description: 'Browser to run'
         required: false
-        default: 'webkit'
+        default: 'chromium'
         type: choice
         options:
-          - webkit
+          - chromium
       suite:
         description: 'Test suite to run'
         required: false
@@ -48,8 +48,8 @@ jobs:
           CI: true
           APP_ENV: qa
           FAKESTORE_BASE_URL: ${{ vars.FAKESTORE_BASE_URL || 'https://fakestoreapi.com' }}
-          FAKESTORE_USERNAME: ${{ vars.FAKESTORE_USERNAME || '' }}
-          FAKESTORE_PASSWORD: ${{ vars.FAKESTORE_PASSWORD || '' }}
+          FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME }}
+          FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD }}
         run: npx playwright test tests/api/ --project=api
 
       - name: Upload Playwright HTML report
@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [webkit]
+        browser: [chromium]
 
     steps:
       - name: Checkout repository
@@ -116,8 +116,8 @@ jobs:
           CI: true
           APP_ENV: qa
           WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login' }}
-          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || 'Admin' }}
-          ADMIN_PASSWORD: ${{ vars.ADMIN_PASSWORD || 'admin123' }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: npx playwright test tests/ui/ --project=${{ matrix.browser }}
 
       - name: Upload Playwright HTML report
