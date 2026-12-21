@@ -1,0 +1,39 @@
+{
+  "name": "demo_orangehrm_fakestoreapi",
+  "version": "1.0.0",
+  "description": "Playwright TypeScript API and UI automation framework",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test tests/ui/",
+    "test:api": "playwright test --grep @api",
+    "test:report": "playwright show-report",
+    "test:debug": "playwright test --debug",
+    "test:web": "playwright test --grep @web",
+    "test:e2e": "playwright test --grep @e2e"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@faker-js/faker": "^10.6.0",
+    "ajv": "^8.20.0",
+    "allure-js-commons": "^3.16.0",
+    "allure-playwright": "^3.16.0",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "luxon": "^3.7.2",
+    "xlsx": "^0.18.5"
+  }
+}
