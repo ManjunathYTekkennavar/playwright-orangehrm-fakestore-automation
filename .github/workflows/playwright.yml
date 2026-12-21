@@ -53,37 +53,17 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Validate UI environment
-        if: ${{ (github.event_name != 'workflow_dispatch' || github.event.inputs.suite == 'all' || github.event.inputs.suite == '' || github.event.inputs.suite == null || github.event.inputs.suite == 'ui') && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
-        env:
-          WEB_APP_URL: ${{ secrets.WEB_APP_URL }}
-          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: |
-          test -n "$WEB_APP_URL"
-          test -n "$ADMIN_USERNAME"
-          test -n "$ADMIN_PASSWORD"
-
-      - name: Validate API environment
-        if: ${{ (github.event_name != 'workflow_dispatch' || github.event.inputs.suite == 'all' || github.event.inputs.suite == '' || github.event.inputs.suite == null || github.event.inputs.suite == 'api') && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
-        env:
-          FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME }}
-          FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD }}
-        run: |
-          test -n "$FAKESTORE_USERNAME"
-          test -n "$FAKESTORE_PASSWORD"
-
       - name: Run Playwright tests
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
         env:
           CI: true
           APP_ENV: qa
-          WEB_APP_URL: ${{ secrets.WEB_APP_URL }}
-          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          FAKESTORE_BASE_URL: ${{ secrets.FAKESTORE_BASE_URL }}
-          FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME }}
-          FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD }}
+          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login' }}
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || 'Admin' }}
+          ADMIN_PASSWORD: ${{ vars.ADMIN_PASSWORD || 'admin123' }}
+          FAKESTORE_BASE_URL: ${{ vars.FAKESTORE_BASE_URL || 'https://fakestoreapi.com' }}
+          FAKESTORE_USERNAME: ${{ vars.FAKESTORE_USERNAME || '' }}
+          FAKESTORE_PASSWORD: ${{ vars.FAKESTORE_PASSWORD || '' }}
         run: |
           if [ "${{ github.event.inputs.suite }}" = "api" ] && [ "${{ matrix.browser }}" != "chromium" ]; then
             echo "API tests run once on the chromium matrix entry"
@@ -94,6 +74,9 @@ jobs:
           elif [ "${{ github.event.inputs.suite }}" = "api" ]; then
             npx playwright test tests/api/ --project=api
           else
+            if [ "${{ matrix.browser }}" = "chromium" ]; then
+              npx playwright test tests/api/ --project=api
+            fi
             npx playwright test --project=${{ matrix.browser }}
           fi
 
