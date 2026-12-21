@@ -186,10 +186,12 @@ export class RandomDataUtil {
     return {
       userId,
       date: RandomDataUtil.getCurrentDate(),
-      products: {
-        productId: RandomDataUtil.getNumber(),
-        quantity: RandomDataUtil.getNumber(),
-      },
+      products: [
+        {
+          productId: RandomDataUtil.getNumber(),
+          quantity: RandomDataUtil.getNumber(),
+        },
+      ],
     };
   }
 
@@ -197,10 +199,12 @@ export class RandomDataUtil {
     return {
       userId,
       date: RandomDataUtil.getCurrentDate(),
-      products: {
-        productId: RandomDataUtil.getNumber(),
-        quantity: RandomDataUtil.getNumber(),
-      },
+      products: [
+        {
+          productId: RandomDataUtil.getNumber(),
+          quantity: RandomDataUtil.getNumber(),
+        },
+      ],
     };
   }
 }
