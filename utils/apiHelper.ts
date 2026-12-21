@@ -16,9 +16,11 @@ export class ApiHelper {
 
   async get(endpoint: string): Promise<APIResponse> {
     const url = `${this.baseUrl}${endpoint}`;
+    const maxAttempts = 4;
     let lastResponse: APIResponse | undefined;
+    let lastError: unknown;
 
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         const response = await this.request.get(url, {
           timeout: 15_000,
@@ -28,22 +30,29 @@ export class ApiHelper {
         if (response.status() >= 200 && response.status() < 300) {
           return response;
         }
-      } catch {
-        if (attempt === 3) {
-          throw new Error(`GET request failed after 3 attempts: ${url}`);
-        }
+      } catch (error) {
+        lastError = error;
       }
 
-      if (attempt < 3) {
-        await this.wait(attempt * 1_000);
+      if (attempt < maxAttempts) {
+        // Exponential backoff with jitter to ride out transient upstream
+        // failures from the shared public FakeStore API (e.g. intermittent
+        // 5xx responses observed on CI).
+        const backoff = 500 * 2 ** (attempt - 1) + Math.floor(Math.random() * 250);
+        await this.wait(backoff);
       }
     }
 
     if (lastResponse) {
+      // Return the last response so the test assertion reports the real
+      // status code when the API is genuinely unavailable.
       return lastResponse;
     }
 
-    throw new Error(`GET request did not return a usable response: ${url}`);
+    throw new Error(
+      `GET request failed after ${maxAttempts} attempts: ${url}` +
+        (lastError instanceof Error ? ` (${lastError.message})` : '')
+    );
   }
 
   async post(endpoint: string, data: object) {
