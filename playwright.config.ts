@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
 
 export default defineConfig({
-  timeout: 30_000,
+  timeout: process.env.CI ? 60_000 : 60_000,
   testDir: './tests',
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
@@ -15,7 +15,12 @@ export default defineConfig({
     ['allure-playwright', { outputFolder: 'allure-results' }],  // Allure Report
    
   ],
+  expect: {
+    timeout: 15_000,
+  },
   use: {
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

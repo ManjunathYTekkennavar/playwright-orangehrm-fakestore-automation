@@ -15,7 +15,7 @@ export class ApiHelper {
       try {
         const response = await this.request.get(url, { timeout: 15_000 });
         lastResponse = response;
-        if (response.status() < 500 && response.status() !== 429) {
+        if (response.status() >= 200 && response.status() < 500 && response.status() !== 429) {
           return response;
         }
       } catch {
