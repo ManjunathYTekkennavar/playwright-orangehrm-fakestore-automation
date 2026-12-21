@@ -1,0 +1,42 @@
+{
+  "create": {
+    "email": "automation.user@example.com",
+    "username": "automation_user",
+    "password": "Automation123!",
+    "name": {
+      "firstname": "Automation",
+      "lastname": "User"
+    },
+    "address": {
+      "city": "Test City",
+      "street": "Test Street",
+      "number": 101,
+      "zipcode": "12345",
+      "geolocation": {
+        "lat": "12.9716",
+        "long": "77.5946"
+      }
+    },
+    "phone": "1-555-0101"
+  },
+  "update": {
+    "email": "updated.automation.user@example.com",
+    "username": "updated_automation_user",
+    "password": "UpdatedAutomation123!",
+    "name": {
+      "firstname": "Updated",
+      "lastname": "Automation"
+    },
+    "address": {
+      "city": "Updated City",
+      "street": "Updated Street",
+      "number": 202,
+      "zipcode": "54321",
+      "geolocation": {
+        "lat": "28.6139",
+        "long": "77.2090"
+      }
+    },
+    "phone": "1-555-0202"
+  }
+}
