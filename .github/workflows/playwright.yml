@@ -1,0 +1,123 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Browser to run (leave blank for all)'
+        required: false
+        type: string
+      suite:
+        description: 'Test suite to run'
+        required: false
+        default: 'all'
+        type: choice
+        options: [all, api, ui]
+
+jobs:
+  test:
+    name: 'Playwright - ${{ matrix.browser }}'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Skip unselected browser
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.browser != '' && github.event.inputs.browser != matrix.browser }}
+        run: echo "Skipping unselected browser"
+
+      - name: Install npm dependencies
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
+        run: npm ci
+
+      - name: Install Playwright browser
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Validate UI environment
+        if: ${{ (github.event_name != 'workflow_dispatch' || github.event.inputs.suite == 'all' || github.event.inputs.suite == '' || github.event.inputs.suite == null || github.event.inputs.suite == 'ui') && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
+        env:
+          WEB_APP_URL: ${{ secrets.WEB_APP_URL }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          test -n "$WEB_APP_URL"
+          test -n "$ADMIN_USERNAME"
+          test -n "$ADMIN_PASSWORD"
+
+      - name: Validate API environment
+        if: ${{ (github.event_name != 'workflow_dispatch' || github.event.inputs.suite == 'all' || github.event.inputs.suite == '' || github.event.inputs.suite == null || github.event.inputs.suite == 'api') && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
+        env:
+          FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME }}
+          FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD }}
+        run: |
+          test -n "$FAKESTORE_USERNAME"
+          test -n "$FAKESTORE_PASSWORD"
+
+      - name: Run Playwright tests
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
+        env:
+          CI: true
+          APP_ENV: qa
+          WEB_APP_URL: ${{ secrets.WEB_APP_URL }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          FAKESTORE_BASE_URL: ${{ secrets.FAKESTORE_BASE_URL }}
+          FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME }}
+          FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD }}
+        run: |
+          if [ "${{ github.event.inputs.suite }}" = "api" ] && [ "${{ matrix.browser }}" != "chromium" ]; then
+            echo "API tests run once on the chromium matrix entry"
+            exit 0
+          fi
+          if [ "${{ github.event.inputs.suite }}" = "ui" ]; then
+            npx playwright test tests/ui/ --project=${{ matrix.browser }}
+          elif [ "${{ github.event.inputs.suite }}" = "api" ]; then
+            npx playwright test tests/api/ --project=api
+          else
+            npx playwright test --project=${{ matrix.browser }}
+          fi
+
+      - name: Upload Playwright HTML report
+        uses: actions/upload-artifact@v4
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Upload Allure results
+        uses: actions/upload-artifact@v4
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
+        with:
+          name: allure-results-${{ matrix.browser }}
+          path: allure-results/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload test results on failure
+        uses: actions/upload-artifact@v4
+        if: ${{ failure() && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
+        with:
+          name: test-results-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 7
