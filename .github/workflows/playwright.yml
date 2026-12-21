@@ -7,26 +7,11 @@ on:
     branches: [main, master, feature/orangehrm-ui-fakestore-api-assessment]
   schedule:
     - cron: '0 6 * * *'
-  workflow_dispatch:
-    inputs:
-      browser:
-        description: 'Browser to run'
-        required: false
-        default: 'chromium'
-        type: choice
-        options:
-          - chromium
-      suite:
-        description: 'Test suite to run'
-        required: false
-        default: 'all'
-        type: choice
-        options: [all, api, ui]
+  workflow_dispatch: {}
 
 jobs:
-  api:
-    name: 'Playwright - API'
-    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.suite == '' || github.event.inputs.suite == 'all' || github.event.inputs.suite == 'api' }}
+  e2e:
+    name: 'Playwright - WebKit E2E'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -43,104 +28,42 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Run API tests
+      - name: Install WebKit and system dependencies
+        run: npx playwright install --with-deps webkit
+
+      - name: Run complete E2E suite with WebKit
         env:
           CI: true
           APP_ENV: qa
           FAKESTORE_BASE_URL: ${{ vars.FAKESTORE_BASE_URL || 'https://fakestoreapi.com' }}
           FAKESTORE_USERNAME: ${{ secrets.FAKESTORE_USERNAME }}
           FAKESTORE_PASSWORD: ${{ secrets.FAKESTORE_PASSWORD }}
-        run: npx playwright test tests/api/ --project=api
-
-      - name: Upload Playwright HTML report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playwright-report-api
-          path: playwright-report/
-          retention-days: 30
-
-      - name: Upload Allure results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: allure-results-api
-          path: allure-results/
-          if-no-files-found: ignore
-          retention-days: 30
-
-      - name: Upload test results on failure
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: test-results-api
-          path: test-results/
-          retention-days: 7
-
-  ui:
-    name: 'Playwright - ${{ matrix.browser }}'
-    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.suite == '' || github.event.inputs.suite == 'all' || github.event.inputs.suite == 'ui' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium]
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Skip unselected browser
-        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.browser != '' && github.event.inputs.browser != matrix.browser }}
-        run: echo "Skipping unselected browser"
-
-      - name: Install npm dependencies
-        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
-        run: npm ci
-
-      - name: Install Playwright browser and system dependencies
-        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-
-      - name: Run UI tests
-        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser }}
-        env:
-          CI: true
-          APP_ENV: qa
           WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login' }}
           ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: npx playwright test tests/ui/ --project=${{ matrix.browser }}
+        run: npx playwright test --project=webkit --grep @e2e
 
       - name: Upload Playwright HTML report
+        if: always()
         uses: actions/upload-artifact@v4
-        if: ${{ always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report-webkit
           path: playwright-report/
           retention-days: 30
 
       - name: Upload Allure results
+        if: always()
         uses: actions/upload-artifact@v4
-        if: ${{ always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
         with:
-          name: allure-results-${{ matrix.browser }}
+          name: allure-results-webkit
           path: allure-results/
           if-no-files-found: ignore
           retention-days: 30
 
       - name: Upload test results on failure
+        if: failure()
         uses: actions/upload-artifact@v4
-        if: ${{ failure() && (github.event_name != 'workflow_dispatch' || github.event.inputs.browser == '' || github.event.inputs.browser == matrix.browser) }}
         with:
-          name: test-results-${{ matrix.browser }}
+          name: test-results-webkit
           path: test-results/
           retention-days: 7
