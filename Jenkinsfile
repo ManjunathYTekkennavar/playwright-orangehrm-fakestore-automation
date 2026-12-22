@@ -10,7 +10,7 @@ Pipeline Stages:
 4. Run Playwright Tests: Executes the selected Playwright test suite with the specified browser and mode (headless or headed).
 5. Post Actions: Archives Playwright HTML and Allure results, publishes both reports, and cleans up allure-results on success.
 6. Email Notification: Sends an email notification with the build status and links to the reports.(Note: Currently, the email notification is not configured, infuture it will be implemented to send emails to the specified recipients.)
-7. Parameters: Allows users to select the test suite, browser, and mode for the test execution.
+7. Parameters: Allows users to select the test suite and mode (headless or headed). Tests run on WebKit, the only project defined in playwright.config.ts.
 
 */
 
@@ -26,11 +26,10 @@ pipeline {
       choices: ['test:e2e', 'test:api', 'test:ui'],
       description: 'Select the test suite to run'
     )
-    choice(
-      name: 'BROWSER',
-      choices: ['chromium', 'firefox', 'webkit'],
-      description: 'Select the browser for tests'
-    )
+    // No BROWSER parameter: playwright.config.ts defines only the 'webkit'
+    // project and every npm script pins --project=webkit. Passing any other
+    // project name makes Playwright exit with "Project(s) ... not found".
+    // Add browser projects to playwright.config.ts before reintroducing it.
     choice(
       name: 'MODE',
       choices: ['headless', 'headed'],
@@ -75,14 +74,10 @@ pipeline {
         script {
           def suite = params.TEST_SUITE
           def testArgs = []
-          if (suite == 'test:api') {
-            testArgs << '--project=api'
-          }
-          if (suite != 'test:api') {
-            testArgs << "--project=${params.BROWSER}"
-            if (params.MODE == 'headed') {
-              testArgs << '--headed'
-            }
+          // The npm scripts already select the webkit project; only add the mode flag.
+          // API tests have no browser, so headed mode does not apply to them.
+          if (suite != 'test:api' && params.MODE == 'headed') {
+            testArgs << '--headed'
           }
           def command = "npm run ${suite}"
           if (testArgs) {
