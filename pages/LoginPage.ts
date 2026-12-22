@@ -32,7 +32,39 @@ export class LoginPage {
     if (!url) {
       throw new Error('WEB_APP_URL is not set');
     }
-    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await this.gotoUrl(url);
+  }
+
+  async gotoUrl(url: string): Promise<void> {
+    const retryableErrors = [
+      'Operation was cancelled',
+      'frame was detached',
+      'Navigation timeout',
+      'net::ERR_',
+    ];
+    let lastError: unknown;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await this.page.goto(url, {
+          waitUntil: 'domcontentloaded',
+          timeout: 30_000,
+        });
+        return;
+      } catch (error) {
+        lastError = error;
+        const message = error instanceof Error ? error.message : String(error);
+        const isRetryable = retryableErrors.some((text) => message.includes(text));
+
+        if (!isRetryable || attempt === 3) {
+          throw error;
+        }
+
+        await this.page.waitForTimeout(attempt * 2_000);
+      }
+    }
+
+    throw lastError;
   }
 
   async login(username: string, password: string): Promise<void> {

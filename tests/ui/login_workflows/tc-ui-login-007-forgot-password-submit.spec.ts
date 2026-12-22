@@ -13,7 +13,7 @@ test.describe('OrangeHRM Login', () => {
    * To run this test locally against a private instance where email
    * side effects are acceptable, remove the .skip modifier.
    */
-  test.skip('TC_UI_LOGIN_007 - Forgot password submit shows confirmation @web @functional @destructive', async ({
+  test.skip('TC_UI_LOGIN_007 - Forgot password submit shows confirmation @web @e2e', async ({
     page,
     loginPage,
   }) => {

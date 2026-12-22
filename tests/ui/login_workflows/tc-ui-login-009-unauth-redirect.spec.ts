@@ -6,7 +6,7 @@ test.describe('OrangeHRM Login', () => {
   // Ensure this test uses a fresh browser context with no stored session
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('TC_UI_LOGIN_009 - Unauthenticated direct URL access redirects to login @web @e2e @session', async ({
+  test('TC_UI_LOGIN_009 - Unauthenticated direct URL access redirects to login @web @e2e', async ({
     page,
     loginPage,
   }) => {
@@ -22,7 +22,7 @@ test.describe('OrangeHRM Login', () => {
     const dashboardUrl = baseUrl.replace('/auth/login', '/dashboard/index');
 
     await test.step('Navigate directly to Dashboard URL without authentication', async () => {
-      await page.goto(dashboardUrl, { waitUntil: 'domcontentloaded' });
+      await loginPage.gotoUrl(dashboardUrl);
     });
 
     await test.step('Wait for page to finish loading', async () => {

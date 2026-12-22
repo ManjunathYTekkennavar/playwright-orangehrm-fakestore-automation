@@ -3,7 +3,7 @@ import { severity, feature, story } from 'allure-js-commons';
 import { test, expect } from '../../../fixtures/pageFixtures';
 
 test.describe('OrangeHRM Login', () => {
-  test('TC_UI_LOGIN_005 - Enter key submits the login form @web @e2e @functional', async ({
+  test('TC_UI_LOGIN_005 - Enter key submits the login form @web @e2e', async ({
     page,
     loginPage,
     dashboardPage,

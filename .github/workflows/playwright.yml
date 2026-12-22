@@ -31,6 +31,14 @@ jobs:
       - name: Install WebKit and system dependencies
         run: npx playwright install --with-deps webkit
 
+      - name: Verify OrangeHRM demo availability
+        env:
+          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login' }}
+        run: |
+          curl --fail --location --silent --show-error \
+            --retry 5 --retry-delay 10 --retry-all-errors --max-time 30 \
+            --output /dev/null "$WEB_APP_URL"
+
       - name: Run complete E2E suite with WebKit
         env:
           CI: true

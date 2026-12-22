@@ -3,7 +3,7 @@ import { severity, feature, story } from 'allure-js-commons';
 import { test, expect } from '../../../fixtures/pageFixtures';
 
 test.describe('OrangeHRM Login', () => {
-  test('TC_UI_LOGIN_001 - successful login with valid credentials @web @e2e @critical', async ({
+  test('TC_UI_LOGIN_001 - successful login with valid credentials @web @e2e', async ({
     page,
     loginPage,
     dashboardPage,

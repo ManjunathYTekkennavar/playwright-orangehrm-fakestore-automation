@@ -3,7 +3,7 @@ import { severity, feature, story } from 'allure-js-commons';
 import { test, expect } from '../../../fixtures/pageFixtures';
 
 test.describe('OrangeHRM Login', () => {
-  test('TC_UI_LOGIN_002 - empty form submission shows Required errors @web @e2e @negative', async ({
+  test('TC_UI_LOGIN_002 - empty form submission shows Required errors @web @e2e', async ({
     page,
     loginPage,
   }) => {

@@ -3,7 +3,7 @@ import { severity, feature, story } from 'allure-js-commons';
 import { test, expect } from '../../../fixtures/pageFixtures';
 
 test.describe('OrangeHRM Login', () => {
-  test('TC_UI_LOGIN_004 - valid username with wrong password shows error @web @e2e @negative', async ({
+  test('TC_UI_LOGIN_004 - valid username with wrong password shows error @web @e2e', async ({
     page,
     loginPage,
   }) => {

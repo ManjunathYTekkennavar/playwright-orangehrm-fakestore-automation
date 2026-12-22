@@ -87,8 +87,41 @@ Review all UI and API automation scripts. Check for:
 - Incorrect test-data management
 - Parallel execution issues
 - Inconsistent test naming and tagging
+- Misleading or extra test tags
+- External application availability and navigation retry behavior
 
 Identify issues that could cause local or CI execution failures.
+
+### Mandatory External Application and Navigation Validation
+
+For UI tests that depend on an external demo application:
+
+- Verify the configured application URL is reachable from the CI runner
+  before Playwright starts the UI suite.
+- Classify external downtime, DNS failures, TLS failures, and HTTP 5xx
+  responses separately from framework assertion failures.
+- Ensure shared navigation helpers retry only transient navigation failures,
+  including cancelled operations, detached frames, navigation timeouts, and
+  network errors.
+- Do not retry deterministic locator or assertion failures.
+- Include direct `page.goto()` calls in the audit and route shared or repeated
+  navigation through a retrying page-object/helper method.
+
+### Mandatory UI Test Tag Validation
+
+Inspect every test title in `tests/ui/**/*.spec.ts`, including skipped tests.
+
+- Every UI test title must contain exactly the `@web` and `@e2e` tags.
+- Do not preserve or report any additional UI tag such as `@critical`,
+  `@negative`, `@functional`, `@session`, or `@destructive`.
+- Verify tags in the test title text itself, not only in comments, describe
+  blocks, Allure metadata, or test configuration.
+- Reuse the exact UI title format:
+  `TC_<suite>_<number> - <description> @web @e2e`
+- Report each affected file and line with **Medium** severity unless an extra
+  tag prevents a required CI selection or introduces incorrect test routing.
+- Run a repository-wide UI tag search and review every match before concluding
+  that no tag issue exists.
 
 ## 5. Local vs CI Execution Compatibility
 

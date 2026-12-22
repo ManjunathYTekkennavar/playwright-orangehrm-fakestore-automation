@@ -3,7 +3,7 @@ import { severity, feature, story } from 'allure-js-commons';
 import { test, expect } from '../../../fixtures/pageFixtures';
 
 test.describe('OrangeHRM Login', () => {
-  test('TC_UI_LOGIN_010 - Authenticated user navigating to login URL redirects to dashboard @web @e2e @session', async ({
+  test('TC_UI_LOGIN_010 - Authenticated user navigating to login URL redirects to dashboard @web @e2e', async ({
     page,
     loginPage,
     dashboardPage,
@@ -28,7 +28,7 @@ test.describe('OrangeHRM Login', () => {
     });
 
     await test.step('Navigate directly to login page URL while authenticated', async () => {
-      await page.goto(loginUrl, { waitUntil: 'domcontentloaded' });
+      await loginPage.gotoUrl(loginUrl);
     });
 
     await test.step('Wait for page to finish loading', async () => {
