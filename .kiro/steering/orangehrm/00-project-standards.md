@@ -87,7 +87,8 @@ The active `playwright.config.ts` sets:
 
 - `timeout`: 30 000 ms per test
 - `testDir`: `./tests`
-- `fullyParallel`: true (CI uses `workers: 1`)
+- `fullyParallel`: true, with `workers: 1` locally and in CI (parallel logins
+  time out on the shared demo)
 - `retries`: 2 in CI, 0 locally
 - `headless`: true in CI, false locally
 - `viewport`: 1280 × 720

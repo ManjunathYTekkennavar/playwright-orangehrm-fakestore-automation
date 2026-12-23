@@ -97,8 +97,9 @@ await expect(page.locator('.oxd-alert-content')).toContainText('Invalid credenti
 ## 5. Page Heading Assertion
 
 ```typescript
-// Assert the h6 heading matches the expected module or page title
-await expect(page.locator('h6.oxd-text').first()).toHaveText('System Users');
+// On list pages the h6 elements are the breadcrumb; the title is the h5 card
+// heading (verified live on System Users). Check other pages before relying on h6.
+await expect(page.locator('h5.oxd-text', { hasText: 'System Users' })).toBeVisible();
 await expect(page.locator('h6.oxd-text').first()).toHaveText('Employee List');
 await expect(page.locator('h6.oxd-text').first()).toHaveText('Add Employee');
 ```

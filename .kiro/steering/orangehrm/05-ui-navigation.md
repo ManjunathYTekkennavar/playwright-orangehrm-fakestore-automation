@@ -109,18 +109,20 @@ expect(crumb).toContain('User Management');
 
 ## Page Heading Assertion
 
-The main page heading uses `h6.oxd-text` and mirrors the sub-menu label.
+On list pages the `h6.oxd-text` elements are the **breadcrumb** (for example
+"Admin" and "User Management"), not the page title. The page title is the card
+heading `h5.oxd-text` (verified live on the two routes marked below).
 
 ```typescript
-await expect(page.locator('h6.oxd-text').first()).toHaveText('System Users');
+await expect(page.locator('h5.oxd-text', { hasText: 'System Users' })).toBeVisible();
 ```
 
-Verified headings per route:
+Headings per route (rows not marked "verified" are unconfirmed):
 
 | Route | Heading text |
 |-------|-------------|
-| `/admin/viewSystemUsers` | System Users |
-| `/pim/viewEmployeeList` | Employee List |
+| `/admin/viewSystemUsers` | System Users (`h5`, verified) |
+| `/pim/viewEmployeeList` | Employee Information (`h5`, verified) |
 | `/pim/addEmployee` | Add Employee |
 | `/leave/viewLeaveList` | Leave List |
 | `/recruitment/viewCandidates` | Candidates |

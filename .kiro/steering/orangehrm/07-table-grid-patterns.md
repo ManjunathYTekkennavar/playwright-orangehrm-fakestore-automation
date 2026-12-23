@@ -99,9 +99,9 @@ await page.locator('.oxd-loading-spinner').waitFor({ state: 'hidden', timeout: 1
 
 ```typescript
 async function deleteRow(page: Page, cellText: string): Promise<void> {
-  // Click Delete (second icon button) on the matching row
+  // Click Delete on the matching row, matched by its trash icon (not position)
   const row = page.locator('.oxd-table-card').filter({ hasText: cellText });
-  await row.locator('button.oxd-icon-button').nth(1).click();
+  await row.locator('button.oxd-icon-button:has(.bi-trash)').click();
 
   // Confirm the delete dialog
   const dialog = page.locator('.oxd-dialog-container-default');
@@ -112,8 +112,9 @@ async function deleteRow(page: Page, cellText: string): Promise<void> {
   await dialog.waitFor({ state: 'hidden', timeout: 10000 });
   await page.locator('.oxd-loading-spinner').waitFor({ state: 'hidden', timeout: 15000 });
 
-  // Confirm toast
-  const toast = page.locator('.oxd-toast');
+  // Confirm the success toast. Deleting the last row of a filtered list also
+  // raises an "Info / No Records Found" toast, so target the success variant.
+  const toast = page.locator('.oxd-toast--success');
   await toast.waitFor({ state: 'visible', timeout: 10000 });
   await toast.waitFor({ state: 'hidden', timeout: 10000 });
 }
@@ -181,6 +182,7 @@ await expect(page.locator('.oxd-table-card').filter({ hasText: employeeName })).
   `"Successfully Updated"`.
 - The checkbox column is the first column in Admin > User Management and
   PIM > Employee List. In other modules it may not be present.
-- Action button order (Edit=first, Delete=second) is consistent in User
-  Management and Employee List. Verify on other modules before assuming the
-  same order.
+- Action button order differs between modules. In Admin > User Management the
+  trash (Delete) icon is the **first** button and the pencil (Edit) the second
+  (verified live). Match row buttons by icon (`:has(.bi-trash)`,
+  `:has(.bi-pencil-fill)`) rather than by `nth()`.

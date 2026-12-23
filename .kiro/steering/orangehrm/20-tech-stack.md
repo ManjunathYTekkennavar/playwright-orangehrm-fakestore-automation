@@ -54,7 +54,7 @@ All entries [Observed] from workspace files unless labelled.
 | `timeout` | 30 000 ms |
 | `fullyParallel` | `true` |
 | `retries` | 2 in CI, 0 locally |
-| `workers` | 1 in CI, default locally |
+| `workers` | 1, locally and in CI |
 | `headless` | `true` in CI, `false` locally |
 | `viewport` | 1280 × 720 |
 | `trace` | `on-first-retry` |

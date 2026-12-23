@@ -12,10 +12,18 @@ using Playwright `storageState`, and handle logout. Logging in through the UI
 on every test is slow and flaky on a shared demo — session reuse is mandatory
 for all tests except the login spec itself.
 
-**Current workspace state:** the existing `playwright.config.ts` does not yet
-define an authentication setup project or `storageState` in a browser project.
-The pattern below is the implementation standard to apply when session reuse is
-added; it must not be assumed to exist before it is configured.
+**Current workspace state:** session reuse is implemented as a worker-scoped
+fixture in `fixtures/adminFixtures.ts`, not as a setup project. Each worker logs
+in once with `LoginPage.loginWithEnvCredentials()`, saves the session to
+`.auth/admin-worker-<n>.json` (gitignored) and every test in that worker starts
+from it. Tests that need an admin session import `test` from
+`fixtures/adminFixtures` and begin with `dashboardPage.goto()`. Login specs keep
+importing `fixtures/pageFixtures`, so they start signed out.
+
+A worker fixture was chosen over the setup-project pattern below because CI,
+Jenkins and the npm scripts select tests with `--project=webkit`, `--grep` and
+path filters, and a setup project is a dependency those filters can skip. The
+setup-project example below is kept for reference only.
 
 ---
 

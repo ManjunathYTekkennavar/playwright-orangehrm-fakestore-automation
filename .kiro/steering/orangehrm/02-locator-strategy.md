@@ -154,7 +154,10 @@ control selector from the table above.
   to their table row to avoid ambiguity:
   ```typescript
   const row = page.locator('.oxd-table-card').filter({ hasText: employeeName });
-  await row.locator('button.oxd-icon-button').nth(1).click(); // edit
+  // Match the button by its icon, not its position: on Admin > User Management
+  // the trash (delete) icon is the FIRST button and the pencil (edit) the second.
+  await row.locator('button.oxd-icon-button:has(.bi-trash)').click();        // delete
+  await row.locator('button.oxd-icon-button:has(.bi-pencil-fill)').click();  // edit
   ```
 - The side menu collapses to icon-only on narrow viewports. The `.oxd-main-menu-item`
   locator still matches when collapsed because the text is in the DOM.

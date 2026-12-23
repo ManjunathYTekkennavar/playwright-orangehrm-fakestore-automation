@@ -106,12 +106,11 @@ Full rules in `.kiro/steering/orangehrm/09-test-data-cleanup.md`.
 
 ## Session Strategy
 
-Use Playwright `storageState` to authenticate once and share the session across
-authenticated UI tests when the authentication setup is implemented.
-Until that setup exists, keep login behavior isolated and do not assume
-`.auth/user.json` is already available.
-The login spec remains responsible for direct login-form coverage.
-All non-login specs should avoid duplicating login steps once storage-state setup is active.
+Authenticated UI tests reuse one admin session per worker through
+`fixtures/adminFixtures.ts`: import `test` from there and start with
+`dashboardPage.goto()` instead of logging in through the form.
+The login specs remain responsible for direct login-form coverage and keep
+importing `fixtures/pageFixtures`, so they start signed out.
 
 See `.kiro/steering/orangehrm/04-authentication-session.md` for the full implementation pattern.
 
