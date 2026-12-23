@@ -1,5 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 
+import { gotoWithRetry, type RetryListener } from '../utils/navigation';
+
 export class LoginPage {
   readonly page: Page;
   readonly usernameInput: Locator;
@@ -8,9 +10,12 @@ export class LoginPage {
   readonly usernameError: Locator;
   readonly passwordError: Locator;
   readonly alertMessage: Locator;
+  private readonly onRetry?: RetryListener;
 
-  constructor(page: Page) {
+  /** `onRetry` receives a note for each retried navigation, for the test report. */
+  constructor(page: Page, onRetry?: RetryListener) {
     this.page = page;
+    this.onRetry = onRetry;
     this.usernameInput = page.locator('input[name="username"]');
     this.passwordInput = page.locator('input[name="password"]');
     this.loginButton = page.locator('button[type="submit"]');
@@ -35,41 +40,29 @@ export class LoginPage {
     await this.gotoUrl(url);
   }
 
+  /** Navigates with one retry for transient failures on the shared demo. */
   async gotoUrl(url: string): Promise<void> {
-    const retryableErrors = [
-      'Operation was cancelled',
-      'frame was detached',
-      'Navigation timeout',
-      'net::ERR_',
-    ];
-    let lastError: unknown;
-
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        await this.page.goto(url, {
-          waitUntil: 'domcontentloaded',
-          timeout: 30_000,
-        });
-        return;
-      } catch (error) {
-        lastError = error;
-        const message = error instanceof Error ? error.message : String(error);
-        const isRetryable = retryableErrors.some((text) => message.includes(text));
-
-        if (!isRetryable || attempt === 3) {
-          throw error;
-        }
-
-        await this.page.waitForTimeout(attempt * 2_000);
-      }
-    }
-
-    throw lastError;
+    await gotoWithRetry(this.page, url, this.onRetry);
   }
 
   async login(username: string, password: string): Promise<void> {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click({ noWaitAfter: true });
+  }
+
+  /**
+   * Logs in with ADMIN_USERNAME and ADMIN_PASSWORD and waits for the Dashboard.
+   * For tests that need an admin session but do not test the login form itself.
+   */
+  async loginWithEnvCredentials(): Promise<void> {
+    const username = process.env.ADMIN_USERNAME;
+    const password = process.env.ADMIN_PASSWORD;
+    if (!username || !password) {
+      throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD must be set');
+    }
+    await this.goto();
+    await this.login(username, password);
+    await this.page.waitForURL('**/dashboard/index', { timeout: 15_000 });
   }
 }

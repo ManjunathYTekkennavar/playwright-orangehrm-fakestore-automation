@@ -26,12 +26,15 @@ custom-report/
 *.keystore
 
 # Authentication state
+.auth/
 storage-state*.json
 storageState*.json
 auth.json
 auth/
 cookies/
 .playwright/
+# Playwright MCP browser snapshots and console logs from exploratory sessions
+.playwright-mcp/
 
 # Build, coverage, and dependencies
 dist/

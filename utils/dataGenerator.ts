@@ -31,6 +31,14 @@ export class RandomDataUtil {
     return faker.internet.password({ length });
   }
 
+  /**
+   * Random password that always contains a lowercase letter, an uppercase
+   * letter, a digit and a symbol, so password-strength rules accept it.
+   */
+  static getStrongPassword(length: number = 12): string {
+    return `${faker.internet.password({ length, pattern: /[A-Za-z0-9]/ })}aA1!`;
+  }
+
   static getCountry(): string {
     return faker.location.country();
   }

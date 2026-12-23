@@ -6,7 +6,10 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // One worker everywhere, not only in CI. The UI tests share one admin account
+  // on a public demo, and parallel logins there time out. The API suite runs in
+  // a few seconds serially, so it loses almost nothing.
+  workers: 1,
   reporter: [
     ['html', { open: 'never', outputFolder: 'playwright-report' }], // HTML Report
     ['./utils/CustomReporter.ts'], // Custom reporter
