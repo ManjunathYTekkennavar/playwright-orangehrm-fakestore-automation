@@ -23,8 +23,33 @@ pipeline {
   parameters {
     choice(
       name: 'TEST_SUITE',
-      choices: ['test:e2e', 'test:api', 'test:ui'],
+      choices: ['all', 'test:e2e', 'test:api', 'test:ui'],
       description: 'Select the test suite to run'
+    )
+    string(
+      name: 'WEB_APP_URL',
+      defaultValue: 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login',
+      description: 'OrangeHRM login URL'
+    )
+    string(
+      name: 'ADMIN_USERNAME',
+      defaultValue: 'Admin',
+      description: 'OrangeHRM username'
+    )
+    password(
+      name: 'ADMIN_PASSWORD',
+      defaultValue: 'admin123',
+      description: 'OrangeHRM password'
+    )
+    string(
+      name: 'FAKESTORE_USERNAME',
+      defaultValue: 'mor_2314',
+      description: 'FakeStore username for mock login tests'
+    )
+    password(
+      name: 'FAKESTORE_PASSWORD',
+      defaultValue: '83r5^_',
+      description: 'FakeStore password for mock login tests'
     )
     // No BROWSER parameter: playwright.config.ts defines only the 'webkit'
     // project and every npm script pins --project=webkit. Passing any other
@@ -39,6 +64,8 @@ pipeline {
   environment {
     NODE_ENV = 'test'
     CI = '1'
+    FAKESTORE_USE_MOCK = 'true'
+    APP_ENV = 'qa'
   }
   stages {
     stage('🔄 Checkout') {
@@ -53,16 +80,17 @@ pipeline {
     }
     stage('🤖 Install Playwright Browsers & Dependencies') {
       steps {
-        powershell 'npx playwright install'
+        powershell 'npx playwright install --with-deps webkit'
         powershell '''
           $envLines = @(
-            "APP_ENV=$($env:APP_ENV)",
-            "WEB_APP_URL=$($env:WEB_APP_URL)",
-            "ADMIN_USERNAME=$($env:ADMIN_USERNAME)",
-            "ADMIN_PASSWORD=$($env:ADMIN_PASSWORD)",
-            "FAKESTORE_BASE_URL=$($env:FAKESTORE_BASE_URL)",
-            "FAKESTORE_USERNAME=$($env:FAKESTORE_USERNAME)",
-            "FAKESTORE_PASSWORD=$($env:FAKESTORE_PASSWORD)"
+            "APP_ENV=qa",
+            "WEB_APP_URL=${params.WEB_APP_URL}",
+            "ADMIN_USERNAME=${params.ADMIN_USERNAME}",
+            "ADMIN_PASSWORD=${params.ADMIN_PASSWORD}",
+            "FAKESTORE_BASE_URL=https://fakestoreapi.com",
+            "FAKESTORE_USERNAME=${params.FAKESTORE_USERNAME}",
+            "FAKESTORE_PASSWORD=${params.FAKESTORE_PASSWORD}",
+            "FAKESTORE_USE_MOCK=true"
           )
           Set-Content -Path .env -Value $envLines
         '''
@@ -72,18 +100,23 @@ pipeline {
     stage('▶️ Run Playwright Tests') {
       steps {
         script {
-          def suite = params.TEST_SUITE
-          def testArgs = []
-          // The npm scripts already select the webkit project; only add the mode flag.
-          // API tests have no browser, so headed mode does not apply to them.
-          if (suite != 'test:api' && params.MODE == 'headed') {
-            testArgs << '--headed'
+          def suites = params.TEST_SUITE == 'all'
+            ? ['test:ui', 'test:api', 'test:e2e']
+            : [params.TEST_SUITE]
+
+          suites.each { suite ->
+            def testArgs = []
+            // The npm scripts already select the webkit project; only add the mode flag.
+            // API tests have no browser, so headed mode does not apply to them.
+            if (suite != 'test:api' && params.MODE == 'headed') {
+              testArgs << '--headed'
+            }
+            def command = "npm run ${suite}"
+            if (testArgs) {
+              command += " -- ${testArgs.join(' ')}"
+            }
+            powershell command
           }
-          def command = "npm run ${suite}"
-          if (testArgs) {
-            command += " -- ${testArgs.join(' ')}"
-          }
-          powershell command
         }
       }
     }
@@ -100,7 +133,11 @@ pipeline {
         reportFiles: 'index.html',
         reportName: 'Playwright HTML Report'
       ])
-      }
+      powershell '''
+        if (Test-Path .env) { Remove-Item -Force .env }
+        if (Test-Path .auth) { Remove-Item -Recurse -Force .auth }
+      '''
+    }
     success {
       script {
         powershell 'Remove-Item -Recurse -Force allure-results'
