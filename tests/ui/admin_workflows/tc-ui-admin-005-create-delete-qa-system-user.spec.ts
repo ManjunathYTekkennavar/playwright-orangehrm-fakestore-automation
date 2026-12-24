@@ -3,10 +3,6 @@ import { severity, feature, story } from 'allure-js-commons';
 import { test, expect } from '../../../fixtures/adminFixtures';
 import { RandomDataUtil } from '../../../utils/dataGenerator';
 
-// Single letter that matches employees on the shared demo; selectFirstEmployee()
-// throws a clear error if the instance has no match.
-const EMPLOYEE_SEARCH_TERM = 'a';
-
 test.describe('OrangeHRM Admin', () => {
   // A create, two searches and a delete exceed the 60s default on the shared demo.
   test.describe.configure({ timeout: 150_000 });
@@ -14,6 +10,7 @@ test.describe('OrangeHRM Admin', () => {
   test('TC_UI_ADMIN_005 - create and delete a QA system user @web @e2e', async ({
     page,
     dashboardPage,
+    employeeListPage,
     userManagementPage,
     addUserPage,
     systemUserCleanup,
@@ -37,34 +34,25 @@ test.describe('OrangeHRM Admin', () => {
       await addUserPage.waitForLoaded();
     });
 
-    await test.step('Select ESS as User Role', async () => {
-      await addUserPage.selectDropdown('User Role', 'ESS');
-      await expect(addUserPage.dropdownValue('User Role')).toHaveText('ESS');
-    });
-
     await test.step('Select an employee in Employee Name', async () => {
-      const employee = await addUserPage.selectFirstEmployee(EMPLOYEE_SEARCH_TERM);
-      // The grid renders "first last"; the middle name the field shows is not repeated there.
-      expectedEmployeeCell = `${employee.firstName} ${employee.lastName}`;
-    });
-
-    await test.step('Select Enabled as Status', async () => {
-      await addUserPage.selectDropdown('Status', 'Enabled');
-      await expect(addUserPage.dropdownValue('Status')).toHaveText('Enabled');
-    });
-
-    await test.step('Enter the unique QA username', async () => {
-      await addUserPage.usernameInput.fill(qaUsername);
-    });
-
-    await test.step('Enter the password and the matching confirm password', async () => {
-      await addUserPage.fillPassword(qaPassword);
-      await addUserPage.fillConfirmPassword(qaPassword);
+      await employeeListPage.openFromMenu();
+      const pimEmployee = await employeeListPage.getFirstEmployeeName();
+      await userManagementPage.openFromMenu();
+      await userManagementPage.clickAdd();
+      await addUserPage.waitForLoaded();
+      expectedEmployeeCell = pimEmployee.fullName;
     });
 
     await test.step('Click Save and verify the success toast', async () => {
       systemUserCleanup.track(qaUsername);
-      await addUserPage.saveNewUser();
+      const employee = await addUserPage.createUser({
+        role: 'ESS',
+        employeeSearchTerm: expectedEmployeeCell,
+        status: 'Enabled',
+        username: qaUsername,
+        password: qaPassword,
+      });
+      expectedEmployeeCell = `${employee.firstName} ${employee.lastName}`;
       await expect(userManagementPage.successToastMessage).toHaveText('Successfully Saved');
       await expect(page).toHaveURL(/\/admin\/viewSystemUsers/);
       // The toast overlays the table; let it clear before interacting further.
