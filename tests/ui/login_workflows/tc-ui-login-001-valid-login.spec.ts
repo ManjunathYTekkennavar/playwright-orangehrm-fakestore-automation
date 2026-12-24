@@ -30,7 +30,7 @@ test.describe('OrangeHRM Login', () => {
     await test.step('Verify the Dashboard page is displayed', async () => {
       await page.waitForURL('**/dashboard/index');
       await expect(page).toHaveURL(/\/dashboard\/index/);
-      await expect(page.locator('.oxd-loading-spinner')).toBeHidden();
+      await expect(page.locator('.oxd-loading-spinner').first()).toBeHidden();
       await expect(dashboardPage.heading).toHaveText('Dashboard');
       await expect(dashboardPage.userDropdown).toBeVisible();
     });

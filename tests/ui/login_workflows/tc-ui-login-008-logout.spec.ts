@@ -22,7 +22,7 @@ test.describe('OrangeHRM Login', () => {
       await loginPage.goto();
       await loginPage.login(username, password);
       await page.waitForURL('**/dashboard/index', { timeout: 15000 });
-      await page.locator('.oxd-loading-spinner').waitFor({ state: 'hidden', timeout: 15000 });
+      await page.locator('.oxd-loading-spinner').first().waitFor({ state: 'hidden', timeout: 15000 });
       await expect(dashboardPage.heading).toHaveText('Dashboard');
       await expect(dashboardPage.userDropdown).toBeVisible();
     });

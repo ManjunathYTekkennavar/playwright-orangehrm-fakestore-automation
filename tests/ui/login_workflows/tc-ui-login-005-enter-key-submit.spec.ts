@@ -39,7 +39,7 @@ test.describe('OrangeHRM Login', () => {
     await test.step('Verify Dashboard page loads', async () => {
       await page.waitForURL('**/dashboard/index', { timeout: 15000 });
       await expect(page).toHaveURL(/\/dashboard\/index/);
-      await page.locator('.oxd-loading-spinner').waitFor({ state: 'hidden', timeout: 15000 });
+      await page.locator('.oxd-loading-spinner').first().waitFor({ state: 'hidden', timeout: 15000 });
       await expect(dashboardPage.heading).toHaveText('Dashboard');
       await expect(dashboardPage.userDropdown).toBeVisible();
     });

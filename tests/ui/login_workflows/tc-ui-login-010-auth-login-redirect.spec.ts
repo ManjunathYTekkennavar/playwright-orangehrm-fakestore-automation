@@ -23,7 +23,7 @@ test.describe('OrangeHRM Login', () => {
       await loginPage.goto();
       await loginPage.login(username, password);
       await page.waitForURL('**/dashboard/index', { timeout: 15000 });
-      await page.locator('.oxd-loading-spinner').waitFor({ state: 'hidden', timeout: 15000 });
+      await page.locator('.oxd-loading-spinner').first().waitFor({ state: 'hidden', timeout: 15000 });
       await expect(dashboardPage.heading).toHaveText('Dashboard');
     });
 
@@ -35,7 +35,7 @@ test.describe('OrangeHRM Login', () => {
       // Dashboard widgets keep polling the API, so 'networkidle' is unreliable.
       // Wait for the redirect URL and the spinner instead.
       await page.waitForURL('**/dashboard/index', { timeout: 15000 });
-      await page.locator('.oxd-loading-spinner').waitFor({ state: 'hidden', timeout: 15000 });
+      await page.locator('.oxd-loading-spinner').first().waitFor({ state: 'hidden', timeout: 15000 });
     });
 
     await test.step('Verify redirect back to Dashboard', async () => {
