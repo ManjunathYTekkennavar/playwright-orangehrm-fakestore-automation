@@ -1,5 +1,7 @@
 import { errors, Page } from '@playwright/test';
 
+import { exactText } from './textMatchers';
+
 /** Receives a short description of each navigation attempt that is retried. */
 export type RetryListener = (description: string) => void;
 
@@ -35,6 +37,39 @@ export async function gotoWithRetry(page: Page, url: string, onRetry?: RetryList
         throw error;
       }
       onRetry?.(`Attempt ${attempt} to open ${url} failed: ${message.split('\n')[0]}`);
+    }
+  }
+}
+
+/** Time allowed for a menu click to change the URL, per attempt. */
+const MENU_ATTEMPT_TIMEOUT_MS = 20_000;
+
+/**
+ * Opens a module from the OrangeHRM side menu and waits for the destination URL.
+ *
+ * Menu items are real links, so each click is a full page load. Waiting for the
+ * page `load` event would also wait for every third-party script, font and
+ * image, which on slow CI runners can take longer than the navigation itself.
+ * So this waits only for the URL to commit; the caller then waits for the
+ * page's own content. If the URL does not change, the click is repeated once.
+ */
+export async function navigateFromMenu(
+  page: Page,
+  label: string,
+  urlPattern: string,
+  onRetry?: RetryListener,
+): Promise<void> {
+  const menuItem = page.locator('.oxd-main-menu-item').filter({ hasText: exactText(label) });
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    await menuItem.click();
+    try {
+      await page.waitForURL(urlPattern, { waitUntil: 'commit', timeout: MENU_ATTEMPT_TIMEOUT_MS });
+      return;
+    } catch (error) {
+      if (!(error instanceof errors.TimeoutError) || attempt === MAX_ATTEMPTS) {
+        throw error;
+      }
+      onRetry?.(`Attempt ${attempt} to open "${label}" from the menu stayed on ${page.url()}`);
     }
   }
 }

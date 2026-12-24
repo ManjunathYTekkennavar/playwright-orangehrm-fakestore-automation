@@ -6,7 +6,7 @@ import {
   type EmployeeSelection,
   type EmployeeSuggestions,
 } from '../utils/employeeAutocomplete';
-import { appUrl, gotoWithRetry, type RetryListener } from '../utils/navigation';
+import { appUrl, gotoWithRetry, navigateFromMenu, type RetryListener } from '../utils/navigation';
 import { columnIndex, readColumnHeaders } from '../utils/oxdTable';
 import { exactText } from '../utils/textMatchers';
 
@@ -73,10 +73,10 @@ export class UserManagementPage {
   }
 
   async openFromMenu(): Promise<void> {
-    await this.page.locator('.oxd-main-menu-item').filter({ hasText: 'Admin' }).click();
-    await this.page.waitForURL('**/admin/viewSystemUsers', { timeout: 15_000 });
-    await this.spinner.waitFor({ state: 'hidden', timeout: 15_000 });
-    await this.heading.waitFor({ state: 'visible', timeout: 15_000 });
+    await navigateFromMenu(this.page, 'Admin', '**/admin/viewSystemUsers', this.onRetry);
+    await this.heading.waitFor({ state: 'visible', timeout: 20_000 });
+    // .first(): the page can render several spinners at once, which would break strict mode.
+    await this.spinner.first().waitFor({ state: 'hidden', timeout: 20_000 });
   }
 
   // The caller waits for the Add User form with AddUserPage.waitForLoaded().

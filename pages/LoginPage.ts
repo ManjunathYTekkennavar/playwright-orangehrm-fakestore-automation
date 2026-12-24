@@ -63,6 +63,8 @@ export class LoginPage {
     }
     await this.goto();
     await this.login(username, password);
-    await this.page.waitForURL('**/dashboard/index', { timeout: 15_000 });
+    // 'commit': reaching the Dashboard URL proves the login succeeded; the
+    // page 'load' event can lag far behind on slow CI runners.
+    await this.page.waitForURL('**/dashboard/index', { waitUntil: 'commit', timeout: 30_000 });
   }
 }

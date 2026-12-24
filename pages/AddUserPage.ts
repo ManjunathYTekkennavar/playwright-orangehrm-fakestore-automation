@@ -48,7 +48,9 @@ export class AddUserPage {
   }
 
   async waitForLoaded(): Promise<void> {
-    await this.page.waitForURL('**/admin/saveSystemUser', { timeout: 15_000 });
+    // 'commit': the Add button is a full page load, and the heading wait below
+    // already proves the form rendered, so the page 'load' event is not needed.
+    await this.page.waitForURL('**/admin/saveSystemUser', { waitUntil: 'commit', timeout: 20_000 });
     await this.formLoader.waitFor({ state: 'hidden', timeout: 15_000 });
     await this.heading.waitFor({ state: 'visible', timeout: 15_000 });
   }

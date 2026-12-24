@@ -43,8 +43,8 @@ export const test = base.extend<PageFixtures>({
   addUserPage: async ({ page }, use) => {
     await use(new AddUserPage(page));
   },
-  employeeListPage: async ({ page }, use) => {
-    await use(new EmployeeListPage(page));
+  employeeListPage: async ({ page }, use, testInfo) => {
+    await use(new EmployeeListPage(page, reportRetries(testInfo)));
   },
   systemUserCleanup: async ({ userManagementPage }, use) => {
     const pending = new Set<string>();

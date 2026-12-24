@@ -1,5 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
+import { navigateFromMenu, type RetryListener } from '../utils/navigation';
 import { columnIndex, readColumnHeaders } from '../utils/oxdTable';
 import { normalizeName } from '../utils/textMatchers';
 
@@ -17,9 +18,12 @@ export class EmployeeListPage {
   readonly tableHeaders: Locator;
   readonly tableRows: Locator;
   readonly spinner: Locator;
+  private readonly onRetry?: RetryListener;
 
-  constructor(page: Page) {
+  /** `onRetry` receives a note for each retried navigation, for the test report. */
+  constructor(page: Page, onRetry?: RetryListener) {
     this.page = page;
+    this.onRetry = onRetry;
     // "Employee Information" is the card title; the h6 elements are the breadcrumb.
     this.heading = page.locator('h5.oxd-text', { hasText: 'Employee Information' });
     this.tableHeaders = page.locator('.oxd-table-header [role="columnheader"]');
@@ -28,10 +32,10 @@ export class EmployeeListPage {
   }
 
   async openFromMenu(): Promise<void> {
-    await this.page.locator('.oxd-main-menu-item').filter({ hasText: 'PIM' }).click();
-    await this.page.waitForURL('**/pim/viewEmployeeList', { timeout: 20_000 });
-    await this.spinner.waitFor({ state: 'hidden', timeout: 20_000 });
-    await this.heading.waitFor({ state: 'visible', timeout: 15_000 });
+    await navigateFromMenu(this.page, 'PIM', '**/pim/viewEmployeeList', this.onRetry);
+    await this.heading.waitFor({ state: 'visible', timeout: 20_000 });
+    // .first(): the page can render several spinners at once, which would break strict mode.
+    await this.spinner.first().waitFor({ state: 'hidden', timeout: 20_000 });
   }
 
   /**
