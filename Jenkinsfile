@@ -6,11 +6,12 @@
 Pipeline Stages:
 1. Checkout: Checks out the source code from the repository.
 2. Install Dependencies: Installs project dependencies using npm ci.
-3. Install Playwright Browsers & Dependencies: Installs Playwright browsers and copies the .env.example file to .env if it doesn't exist.
-4. Run Playwright Tests: Executes the selected Playwright test suite with the specified browser and mode (headless or headed).
-5. Post Actions: Archives Playwright HTML and Allure results, publishes both reports, and cleans up allure-results on success.
-6. Email Notification: Sends an email notification with the build status and links to the reports.(Note: Currently, the email notification is not configured, infuture it will be implemented to send emails to the specified recipients.)
-7. Parameters: Allows users to select the test suite and mode (headless or headed). Tests run on WebKit, the only project defined in playwright.config.ts.
+3. Install Playwright Browsers & Dependencies: Installs the WebKit browser and its system dependencies.
+4. Verify Test Configuration: Fails fast if a required build parameter is empty. Parameters reach the tests as environment variables; no .env file is written.
+5. Run Playwright Tests: Executes the selected Playwright test suite in the selected mode (headless or headed). 'all' runs test:e2e, which covers every test.
+6. Post Actions: Archives Playwright HTML and Allure results, publishes both reports, and cleans up allure-results on success.
+7. Email Notification: Sends an email notification with the build status and links to the reports.(Note: Currently, the email notification is not configured, infuture it will be implemented to send emails to the specified recipients.)
+8. Parameters: Allows users to select the test suite and mode (headless or headed). Tests run on WebKit, the only project defined in playwright.config.ts.
 
 */
 
@@ -65,6 +66,7 @@ pipeline {
     NODE_ENV = 'test'
     CI = '1'
     FAKESTORE_USE_MOCK = 'true'
+    FAKESTORE_BASE_URL = 'https://fakestoreapi.com'
     APP_ENV = 'qa'
   }
   stages {
@@ -81,18 +83,30 @@ pipeline {
     stage('🤖 Install Playwright Browsers & Dependencies') {
       steps {
         powershell 'npx playwright install --with-deps webkit'
+      }
+    }
+
+    // Jenkins exposes every build parameter to the steps as an environment
+    // variable of the same name, and Playwright reads process.env directly, so
+    // no .env file is written. (The previous step wrote "${params.X}" inside a
+    // PowerShell script; PowerShell reads that as a variable literally named
+    // "params.X", so every value in .env was empty and all UI tests failed.)
+    // This stage fails fast, naming any empty variable, without printing values.
+    stage('🔐 Verify Test Configuration') {
+      steps {
         powershell '''
-          $envLines = @(
-            "APP_ENV=qa",
-            "WEB_APP_URL=${params.WEB_APP_URL}",
-            "ADMIN_USERNAME=${params.ADMIN_USERNAME}",
-            "ADMIN_PASSWORD=${params.ADMIN_PASSWORD}",
-            "FAKESTORE_BASE_URL=https://fakestoreapi.com",
-            "FAKESTORE_USERNAME=${params.FAKESTORE_USERNAME}",
-            "FAKESTORE_PASSWORD=${params.FAKESTORE_PASSWORD}",
-            "FAKESTORE_USE_MOCK=true"
-          )
-          Set-Content -Path .env -Value $envLines
+          $required = @('WEB_APP_URL', 'ADMIN_USERNAME', 'ADMIN_PASSWORD', 'FAKESTORE_USERNAME', 'FAKESTORE_PASSWORD')
+          $missing = $required | Where-Object { [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_)) }
+          if ($missing) {
+            throw "Missing build parameters: $($missing -join ', ')"
+          }
+          if ($env:WEB_APP_URL -notlike '*/auth/login') {
+            throw 'WEB_APP_URL must be the OrangeHRM login URL ending in /auth/login'
+          }
+          # A .env left by an older build must not supply values; dotenv never
+          # overrides variables that are already set, but remove it to be safe.
+          if (Test-Path .env) { Remove-Item -Force .env }
+          Write-Output "Configuration OK: $($required -join ', ') are set."
         '''
       }
     }
@@ -100,8 +114,11 @@ pipeline {
     stage('▶️ Run Playwright Tests') {
       steps {
         script {
+          // 'all' runs test:e2e once: every test is tagged @e2e. Running test:ui,
+          // test:api and test:e2e in turn executed every test twice, and a failure
+          // in the first script stopped the others from running at all.
           def suites = params.TEST_SUITE == 'all'
-            ? ['test:ui', 'test:api', 'test:e2e']
+            ? ['test:e2e']
             : [params.TEST_SUITE]
 
           suites.each { suite ->
