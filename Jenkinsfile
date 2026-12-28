@@ -68,6 +68,15 @@ pipeline {
     FAKESTORE_USE_MOCK = 'true'
     FAKESTORE_BASE_URL = 'https://fakestoreapi.com'
     APP_ENV = 'qa'
+    // Copy the build parameters into environment variables explicitly. Jenkins
+    // only exports parameters as environment variables once the job knows them,
+    // so on the first build of a new job they are missing, while params already
+    // holds the defaults. Playwright reads these from process.env.
+    WEB_APP_URL = "${params.WEB_APP_URL}"
+    ADMIN_USERNAME = "${params.ADMIN_USERNAME}"
+    ADMIN_PASSWORD = "${params.ADMIN_PASSWORD}"
+    FAKESTORE_USERNAME = "${params.FAKESTORE_USERNAME}"
+    FAKESTORE_PASSWORD = "${params.FAKESTORE_PASSWORD}"
   }
   stages {
     stage('🔄 Checkout') {
@@ -86,11 +95,11 @@ pipeline {
       }
     }
 
-    // Jenkins exposes every build parameter to the steps as an environment
-    // variable of the same name, and Playwright reads process.env directly, so
-    // no .env file is written. (The previous step wrote "${params.X}" inside a
-    // PowerShell script; PowerShell reads that as a variable literally named
-    // "params.X", so every value in .env was empty and all UI tests failed.)
+    // The environment block above copies the build parameters into environment
+    // variables, and Playwright reads process.env directly, so no .env file is
+    // written. (An earlier version wrote "${params.X}" inside a PowerShell
+    // script; PowerShell reads that as a variable literally named "params.X",
+    // so every value in .env was empty and all UI tests failed.)
     // This stage fails fast, naming any empty variable, without printing values.
     stage('🔐 Verify Test Configuration') {
       steps {
